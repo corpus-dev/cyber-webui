@@ -1,0 +1,8 @@
+[Unit]
+Description=Cyber Corps Distress BPS collector
+After=cyberbox-root-helper.socket
+Wants=cyberbox-root-helper.socket
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env php /var/www/html/cyberbox-webui/distress_bps_collect.php

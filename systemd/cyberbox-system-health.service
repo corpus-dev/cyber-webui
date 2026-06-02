@@ -1,0 +1,8 @@
+[Unit]
+Description=Cyber Corps system health snapshot logger
+After=cyberbox-root-helper.socket
+Wants=cyberbox-root-helper.socket
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env php /var/www/html/cyberbox-webui/system_health_log.php

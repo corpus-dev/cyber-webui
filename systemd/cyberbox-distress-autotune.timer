@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Cyber Corps Distress autotune periodically
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=360s
+Unit=cyberbox-distress-autotune.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

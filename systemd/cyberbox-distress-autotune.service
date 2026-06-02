@@ -1,0 +1,9 @@
+[Unit]
+Description=Cyber Corps Distress autotune tick
+After=cyberbox-root-helper.socket
+Wants=cyberbox-root-helper.socket
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/env php /var/www/html/cyberbox-webui/distress_bps_collect.php
+ExecStart=/usr/bin/env php /var/www/html/cyberbox-webui/distress_autotune_tick.php

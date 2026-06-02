@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore Cyber Corps Wi-Fi TX power
+After=network-online.target hostapd.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env php /var/www/html/cyberbox-webui/wifi_txpower_restore.php
+
+[Install]
+WantedBy=multi-user.target

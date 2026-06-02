@@ -1,0 +1,16 @@
+[Unit]
+Description=Cyber Corps Root Helper Worker
+
+[Service]
+Type=simple
+User=root
+Group=root
+StandardInput=socket
+StandardOutput=socket
+ExecStart=/usr/bin/env php /var/www/html/cyberbox-webui/root_helper.php
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/var/log
+ReadWritePaths=/tmp /var/spool/cron /var/spool/cron/crontabs /etc/systemd/system /etc/hostapd /opt/cybercorps/services /var/www/html/cyberbox-webui /var/www/html/cyberbox-webui/var
