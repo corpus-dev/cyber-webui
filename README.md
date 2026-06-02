@@ -1,8 +1,8 @@
 # Cyber Box Web UI
 
-Веб-інтерфейс для керування засобами CDSS (Cyber Corps Defense Software Stack) на Linux-пристрої.
+Веб-інтерфейс для керування засобами CDSS (Corps DDOS Servers Script) на Linux-пристрої.
 
-Web UI for managing CDSS (Cyber Corps Defense Software Stack) tools on a Linux device.
+Web UI for managing CDSS (Corps DDOS Servers Script) tools on a Linux device.
 
 ---
 
