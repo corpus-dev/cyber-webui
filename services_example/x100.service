@@ -1,0 +1,17 @@
+[Unit]
+Description=x100 Docker Container
+After=network.target docker.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=30
+ExecStart=/opt/cybercorps/bin/cdss x100-run
+WorkingDirectory=/opt/cybercorps
+SyslogIdentifier=x100
+SyslogFacility=daemon
+
+[Install]
+WantedBy=multi-user.target

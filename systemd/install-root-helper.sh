@@ -3,6 +3,7 @@ set -euo pipefail
 
 WEBUI_DIR="/var/www/html/cyberbox-webui"
 SYSTEMD_DIR="/etc/systemd/system"
+CDSS_SERVICE_DIR="/opt/cybercorps/services"
 SKIP_ROOT_HELPER_SOCKET_REFRESH="${CYBERBOX_SKIP_ROOT_HELPER_REFRESH:-0}"
 WEBUI_STATE_DIR="${WEBUI_DIR}/var/state"
 WEBUI_DISTRESS_STATE="${WEBUI_STATE_DIR}/distress-autotune.json"
@@ -24,6 +25,12 @@ ln -sf "${WEBUI_DIR}/systemd/cyberbox-system-health.service" "${SYSTEMD_DIR}/cyb
 ln -sf "${WEBUI_DIR}/systemd/cyberbox-system-health.timer" "${SYSTEMD_DIR}/cyberbox-system-health.timer"
 ln -sf "${WEBUI_DIR}/systemd/cyberbox-wifi-txpower.service" "${SYSTEMD_DIR}/cyberbox-wifi-txpower.service"
 ln -sf "${WEBUI_DIR}/systemd/distress.service.d/cyberbox-upload-cap.conf" "${DISTRESS_DROPIN_DIR}/cyberbox-upload-cap.conf"
+
+# Create symlinks for CDSS service files to the CDSS service dir
+mkdir -p "${CDSS_SERVICE_DIR}"
+ln -sf "${CDSS_SERVICE_DIR}/mhddos.service" "${SYSTEMD_DIR}/mhddos.service"
+ln -sf "${CDSS_SERVICE_DIR}/distress.service" "${SYSTEMD_DIR}/distress.service"
+ln -sf "${CDSS_SERVICE_DIR}/x100.service" "${SYSTEMD_DIR}/x100.service"
 
 systemctl daemon-reload
 if [ "$SKIP_ROOT_HELPER_SOCKET_REFRESH" != "1" ]; then

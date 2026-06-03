@@ -16,4 +16,4 @@ StandardOutput=append:/var/log/cdss.log
 StandardError=append:/var/log/cdss.log
 
 [Install]
-WantedBy=multi-user.targe
+WantedBy=multi-user.target

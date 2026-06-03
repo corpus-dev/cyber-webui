@@ -103,13 +103,9 @@ sudo nginx -t && sudo systemctl reload nginx
 # Clone the repository
 git clone https://github.com/corpus-dev/cyber-webui.git /var/www/html/cyberbox-webui
 
-# Install root helper and systemd units
+# Install root helper and systemd units (створює symlinks на /opt/cybercorps/services/*.service)
 cd /var/www/html/cyberbox-webui
 sudo bash systemd/install-root-helper.sh
-
-# CDSS встановлюється автоматично при першому update.sh.
-# Або вручну:
-#   curl -sL https://raw.githubusercontent.com/corpus-dev/CDSS/main/install.sh | sudo bash -s
 
 # Enable and start services
 sudo systemctl enable --now cyberbox-root-helper.socket
@@ -117,6 +113,9 @@ sudo systemctl enable --now cyberbox-distress-autotune.timer
 sudo systemctl enable --now cyberbox-distress-bps-collector.timer
 sudo systemctl enable --now cyberbox-system-health.timer
 sudo systemctl enable cyberbox-wifi-txpower.service
+
+# Запустити update.sh — встановить CDSS, створить service-файли, налаштує nginx
+sudo bash update.sh
 ```
 
 ### Міграція з itarmybox-webui (ADSS)
@@ -128,15 +127,52 @@ sudo bash /var/www/html/cyberbox-webui/scripts/migrate_from_itarmybox.sh
 ```
 
 Скрипт виконує:
-1. Зупиняє та видаляє старі сервіси `itarmybox-*`
-2. Копіює state-файли (`distress-autotune.json`, `wifi-txpower.json`) з `/opt/itarmy/` у нові шляхи
-3. Клонує/оновлює cyber-webui
-4. Встановлює CDSS (якщо ще не встановлено)
-5. Встановлює нові systemd-одиниці `cyberbox-*` та оновлює nginx
+1. Зупиняє та видаляє старі сервіси `itarmybox-*`, зламані симлінги
+2. Резервне копіювання старих даних у `/tmp/`
+3. Копіює state-файли та EnvironmentFile, виправляє `source=adss` → `source=cyberbox`
+4. Клонує/оновлює cyber-webui
+5. Встановлює CDSS (якщо ще не встановлено)
+6. Копіює коректні service-файли з `services_example/`, створює `x100.service`
+7. Встановлює нові systemd-одиниці, симлінки сервісів, оновлює nginx
+8. Запускає `cdss` для генерації ExecStart з параметрами
 
 > ⚠️  Це одноразова міграція. Після її виконання повернення до ADSS неможливе.
 
 > **Примітка:** Ключ `itArmyUserId` у конфігурації x100 — це формат стороннього Docker-образу x100, не CDSS. Залишається без змін.
+
+### Після міграції: меню доступне, але не виконуються дії
+
+Якщо після міграції меню завантажується, але кнопки (Старт/Стоп, повзунок потужності) не працюють — найімовірніше, файли CDSS-сервісів у `/opt/cybercorps/services/` порожні (0 байт). Старий скрипт міграції міг скопіювати порожні шаблони з `/opt/itarmy/services/`.
+
+**Виправлення:**
+
+```bash
+# 1. Скопіювати шаблони сервісів
+sudo cp /var/www/html/cyberbox-webui/services_example/distress.service /opt/cybercorps/services/distress.service
+sudo cp /var/www/html/cyberbox-webui/services_example/mhddos.service /opt/cybercorps/services/mhddos.service
+sudo cp /var/www/html/cyberbox-webui/services_example/x100.service /opt/cybercorps/services/x100.service
+
+# 2. Виправити source=adss на source=cyberbox у всіх файлах
+sudo sed -i 's/source=adss/source=cyberbox/g' /opt/cybercorps/services/EnvironmentFile
+sudo sed -i 's/--source adss/--source cyberbox/g' /opt/cybercorps/services/mhddos.service
+sudo sed -i 's/--source adss/--source cyberbox/g' /opt/cybercorps/services/distress.service
+
+# 3. Оновити симлінки та перезавантажити systemd
+sudo ln -sf /opt/cybercorps/services/mhddos.service /etc/systemd/system/mhddos.service
+sudo ln -sf /opt/cybercorps/services/distress.service /etc/systemd/system/distress.service
+sudo ln -sf /opt/cybercorps/services/x100.service /etc/systemd/system/x100.service
+sudo systemctl daemon-reload
+
+# 4. Видалити старі зламані симлінки itarmybox
+sudo find /etc/systemd/system -xtype l -delete
+sudo find /etc/systemd/system -name 'itarmybox-*' -delete
+sudo systemctl daemon-reload
+
+# 5. Запустити CDSS для генерації ExecStart з параметрами
+sudo /opt/cybercorps/bin/cdss
+```
+
+> **Примітка:** Якщо файли сервісів порожні, `systemctl cat mhddos` нічого не покаже, а root helper не зможе прочитати `ExecStart=`. Після виправлення всі дії WebUI стануть працездатними.
 
 ---
 

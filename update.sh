@@ -102,7 +102,32 @@ fi
 echo "Updating to version $github_version ..."
 git_safe reset --hard FETCH_HEAD
 git_safe clean -fd -e var/
-echo "DONE! Updated from $current_version to $github_version"
 persist_selected_branch
 
 refresh_webui_systemd_units
+
+# Ensure CDSS service files are valid after update
+CDSS_SERVICE_DIR="/opt/cybercorps/services"
+SERVICE_EXAMPLES="${REPO_DIR}/services_example"
+echo "Checking CDSS service files..."
+for svc in mhddos distress; do
+  target="${CDSS_SERVICE_DIR}/${svc}.service"
+  if [ ! -s "${target}" ] && [ -f "${SERVICE_EXAMPLES}/${svc}.service" ]; then
+    echo "  Restoring ${svc}.service from template..."
+    cp "${SERVICE_EXAMPLES}/${svc}.service" "${target}"
+  fi
+  sed -i 's/--source adss/--source cyberbox/g' "${target}" 2>/dev/null || true
+done
+# Ensure x100.service exists
+x100_target="${CDSS_SERVICE_DIR}/x100.service"
+if [ ! -s "${x100_target}" ]; then
+  echo "  Creating x100.service..."
+  if [ -f "${SERVICE_EXAMPLES}/x100.service" ]; then
+    cp "${SERVICE_EXAMPLES}/x100.service" "${x100_target}"
+  fi
+fi
+# Re-run cdss to regenerate ExecStart with parameters
+if [ -x "$CDSS_BIN_DIR/cdss" ]; then
+  echo "Regenerating CDSS service configurations..."
+  "$CDSS_BIN_DIR/cdss" 2>/dev/null || true
+fi
